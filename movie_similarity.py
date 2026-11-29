@@ -1,11 +1,5 @@
 import numpy as np
 import pandas as pd
-import seaborn as sns
-import sklearn
-from sklearn import preprocessing
-import matplotlib.pyplot as plt
-import io
-import math
 import html
 import re
 import simplemma
@@ -14,7 +8,6 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 
 def extract_overviews(file_path="movies.csv"):
-    """Citeste fisierul CSV si returneaza titlurile (title), descrierile (overview) si scorul popularity."""
     df = pd.read_csv(file_path)
     titles = df["title"].fillna("").astype(str).tolist()
     overviews = df["overview"].fillna("").astype(str).tolist()
@@ -55,31 +48,21 @@ preprocessed_overviews = [preprocess_text(desc) for desc in selected_overviews]
 tfidf = TfidfVectorizer()
 tfidf_matrix = tfidf.fit_transform(preprocessed_overviews)
 
-#Show feature words
-feature_names = tfidf.get_feature_names_out()
-print(feature_names)
-
-#Show vocabulary and its lenght
-print(len(tfidf.vocabulary_))
-print(tfidf.vocabulary_)
-
 #Calculate cosine similarity matrix
 similarity_matrix = cosine_similarity(tfidf_matrix)
 print(similarity_matrix)
 
-#Select and display the most similar movie pairs
+#Select and display the most similar movie pair
 pairs = []
 n_movies = len(selected_titles)
 for i in range(n_movies):
     for j in range(i + 1, n_movies):
-        pairs.append((similarity_matrix[i][j], selected_titles[i], selected_titles[j]))
+        if selected_titles[i] != selected_titles[j]:
+            pairs.append((similarity_matrix[i][j], selected_titles[i], selected_titles[j]))
 
 pairs.sort(key=lambda x: x[0], reverse=True)
+score, movie_1, movie_2 = pairs[0]
 
 print("\nMost similar movie pair:")
-for score, movie_1, movie_2 in pairs[:1]:
-    print(f"{movie_1}  <-->  {movie_2}: {score:.4f}")
-
-
-
+print(f"{movie_1}  <-->  {movie_2}: {score:.4f}")
 
